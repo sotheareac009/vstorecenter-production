@@ -775,6 +775,24 @@ function shopys_ai_register_settings() {
 
     // Free-form store knowledge (return policy, shipping, FAQs, etc.) injected into system prompt.
     register_setting( 'shopys_ai_settings', 'shopys_ai_store_knowledge', 'sanitize_textarea_field' );
+
+    // Shop contact shown in the chat welcome card and given to the AI.
+    register_setting( 'shopys_ai_settings', 'shopys_ai_contact_phone',   'sanitize_text_field' );
+    register_setting( 'shopys_ai_settings', 'shopys_ai_contact_address', 'sanitize_text_field' );
+    register_setting( 'shopys_ai_settings', 'shopys_ai_contact_maps',    'esc_url_raw' );
+}
+
+/**
+ * Shop contact details — single source for the chat widget and the system prompt.
+ * An empty saved value hides that line, so defaults only apply before first save.
+ */
+function shopys_ai_contact() {
+    $default_address = trim( get_option( 'woocommerce_store_address', '' ) . ' ' . get_option( 'woocommerce_store_city', '' ) );
+    return array(
+        'phone'   => (string) get_option( 'shopys_ai_contact_phone', '+855 92 77 55 49 | +855 98 86 86 89' ),
+        'address' => (string) get_option( 'shopys_ai_contact_address', $default_address ?: 'Street 271, Front of Psa Hengly' ),
+        'maps'    => (string) get_option( 'shopys_ai_contact_maps', 'https://maps.app.goo.gl/yi2XxfuSaB5YwQTn6' ),
+    );
 }
 
 // Flush cached catalog & website map whenever the chatbot settings, products,
@@ -892,6 +910,36 @@ function shopys_ai_settings_page() {
                             Custom info the chatbot should know about your store — return policy, shipping, warranty, business hours, contact info, FAQs, brand story, anything customers ask about.
                             Plain text. The chatbot reads this on every reply, so keep it focused (under ~2000 words for best performance).
                         </p>
+                    </td>
+                </tr>
+            </table>
+
+            <h2 style="margin-top:30px;"><?php esc_html_e( 'Shop Contact', 'shopys' ); ?></h2>
+            <p style="font-size:13px;color:#666;">Shown in the chat welcome card, and used by the AI when customers ask for your phone number or location. Leave a field empty to hide it.</p>
+            <?php $contact = shopys_ai_contact(); ?>
+            <table class="form-table">
+                <tr>
+                    <th scope="row"><label for="shopys_ai_contact_phone"><?php esc_html_e( 'Phone Number', 'shopys' ); ?></label></th>
+                    <td>
+                        <input type="text" name="shopys_ai_contact_phone" id="shopys_ai_contact_phone"
+                               value="<?php echo esc_attr( $contact['phone'] ); ?>" class="regular-text"
+                               placeholder="+855 92 77 55 49 | +855 98 86 86 89" />
+                        <p class="description">Separate multiple numbers with <code>|</code>.</p>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><label for="shopys_ai_contact_address"><?php esc_html_e( 'Address', 'shopys' ); ?></label></th>
+                    <td>
+                        <input type="text" name="shopys_ai_contact_address" id="shopys_ai_contact_address"
+                               value="<?php echo esc_attr( $contact['address'] ); ?>" class="large-text" />
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><label for="shopys_ai_contact_maps"><?php esc_html_e( 'Google Maps Link', 'shopys' ); ?></label></th>
+                    <td>
+                        <input type="url" name="shopys_ai_contact_maps" id="shopys_ai_contact_maps"
+                               value="<?php echo esc_attr( $contact['maps'] ); ?>" class="large-text"
+                               placeholder="https://maps.app.goo.gl/..." />
                     </td>
                 </tr>
             </table>
@@ -2534,6 +2582,10 @@ function shopys_ai_chat_handler() {
     $store_url     = home_url();
     $bot_name      = get_option( 'shopys_ai_bot_name', 'Shopping Assistant' );
     $currency      = function_exists( 'get_woocommerce_currency' ) ? get_woocommerce_currency() : 'USD';
+    $contact       = shopys_ai_contact();
+    $shop_phone    = $contact['phone']   !== '' ? $contact['phone']   : 'not provided';
+    $shop_address  = $contact['address'] !== '' ? $contact['address'] : 'not provided';
+    $shop_maps     = $contact['maps']    !== '' ? $contact['maps']    : 'not provided';
 
     $catalog_text = '';
     foreach ( $catalog as $p ) {
@@ -2678,14 +2730,16 @@ IMPORTANT — when replying in Khmer, keep TECHNICAL TERMS and KEYWORDS in ENGLI
 - Store: {$store_name}
 - URL: {$store_url}
 - Currency: {$currency}
-- Shop location (Google Maps): https://maps.app.goo.gl/yi2XxfuSaB5YwQTn6
+- Shop phone: {$shop_phone}
+- Shop address: {$shop_address}
+- Shop location (Google Maps): {$shop_maps}
 </store_context>
 
 <location_response>
-When the user asks about shop location, address, where the store is, directions, how to find the shop, or anything similar, ALWAYS share the Google Maps link above.
+When the user asks about shop location, address, where the store is, directions, how to find the shop, or anything similar, ALWAYS share the Google Maps link above. When they ask how to contact or call the shop, give the phone number above. Never invent contact details; if a value says \"not provided\", don't mention it.
 
 Format the response cleanly, e.g.:
-\"You can find our shop here: [📍 View on Google Maps](https://maps.app.goo.gl/yi2XxfuSaB5YwQTn6)\"
+\"You can find our shop here: [📍 View on Google Maps]({$shop_maps})\"
 
 Always provide the link as a clickable markdown link. Don't make up an address — link to Maps so the customer gets accurate directions.
 </location_response>
@@ -3531,9 +3585,9 @@ function shopys_ai_chatbot_assets() {
         'is_logged_in'        => is_user_logged_in() ? '1' : '0',
         'login_url'           => function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : home_url( '/my-account/' ),
         // Shop contact shown under the welcome message
-        'contact_phone'       => get_option( 'shopys_ai_contact_phone', '+855 92 77 55 49 | +855 98 86 86 89' ),
-        'contact_address'     => get_option( 'shopys_ai_contact_address', trim( get_option( 'woocommerce_store_address', '' ) . ' ' . get_option( 'woocommerce_store_city', '' ) ) ?: 'Street 271, Front of Psa Hengly' ),
-        'contact_maps'        => get_option( 'shopys_ai_contact_maps', 'https://maps.app.goo.gl/yi2XxfuSaB5YwQTn6' ),
+        'contact_phone'       => shopys_ai_contact()['phone'],
+        'contact_address'     => shopys_ai_contact()['address'],
+        'contact_maps'        => shopys_ai_contact()['maps'],
     ) );
 }
 
