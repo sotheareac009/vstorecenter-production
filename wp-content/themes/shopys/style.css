@@ -806,3 +806,171 @@ h1.thunk-post-title {
         padding: 14px;
     }
 }
+
+/* =============================================
+   MAIN HEADER: fit all menu items on one row (desktop)
+   The parent theme gives the columns fixed widths (21% / 54% / 25%),
+   which leaves the logo column half empty while the menu wraps.
+   Size the logo and contact columns to their content and let the
+   menu take the rest. Wrapping stays allowed as a fallback.
+   ============================================= */
+@media screen and (min-width: 1025px) {
+    /* Keep logo | menu | contact on one line; only the menu may wrap. */
+    .main-header .main-header-bar {
+        flex-wrap: nowrap;
+    }
+
+    .main-header .main-header-bar .main-header-col1 {
+        width: auto;
+        flex: 0 0 auto;
+        padding-right: 16px;
+    }
+
+    .main-header .main-header-bar .main-header-col2 {
+        width: auto;
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .main-header .main-header-bar .main-header-col3 {
+        width: auto;
+        flex: 0 0 auto;
+        padding-left: 16px;
+    }
+}
+
+/* Smaller laptops: slightly tighter item padding so 7 items still fit. */
+@media screen and (min-width: 1025px) and (max-width: 1400px) {
+    .main-header .open-shop-menu > li > a {
+        padding: 7px 11px;
+    }
+}
+
+/* =============================================
+   MAIN HEADER: menu on iPad and phones
+   The parent theme hides the menu behind a hamburger at <=1024px.
+   Show it inline instead: a full-width row under the logo/contact on
+   iPad, and a single swipeable row of pills on phones.
+   (The sticky header keeps its own hamburger menu.)
+   ============================================= */
+@media screen and (max-width: 1024px) {
+    .main-header .main-header-bar {
+        flex-wrap: wrap;
+    }
+
+    .main-header .main-header-bar .main-header-col1 { order: 1; }
+    .main-header .main-header-bar .main-header-col3 { order: 2; }
+
+    .main-header .main-header-bar .main-header-col2 {
+        order: 3;
+        flex: 0 0 100%;
+        width: 100%;
+        padding: 0 0 12px;
+    }
+
+    .main-header .main-header-col2 .menu-toggle,
+    .main-header .main-header-col2 .sider.main .menu-close,
+    .main-header .main-header-col2 .sider.main .menu-close-btn {
+        display: none !important;
+    }
+
+    /* Turn the off-canvas drawer back into a normal block. */
+    .main-header .main-header-col2 .sider.main.overcenter,
+    .main-header .main-header-col2 .sider.main.overcenter .sider-inner {
+        display: block !important;
+        position: static !important;
+        left: auto !important;
+        right: auto !important;
+        width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+        transform: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        z-index: auto !important;
+    }
+
+    .main-header .main-header-col2 .sider.main.overcenter .sider-inner .open-shop-menu {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        float: none !important;
+        width: 100%;
+        margin: 0 !important;
+        gap: 2px;
+    }
+
+    .main-header .main-header-col2 .sider.main.overcenter .sider-inner .open-shop-menu > li {
+        flex: 0 0 auto !important;
+        width: auto !important;
+        border: 0 !important;
+    }
+
+    .main-header .main-header-col2 .sider.main.overcenter .sider-inner .open-shop-menu > li > a {
+        display: block !important;
+        font-size: 13px !important;
+        padding: 8px 12px !important;
+        white-space: nowrap;
+        border: 0 !important;
+    }
+
+    /* The drawer styles make links white; inline on a light header that is invisible. */
+    .main-header .main-header-col2 .sider.main.overcenter .sider-inner .open-shop-menu > li:not(.menu-item-promo) > a {
+        color: #4b5563 !important;
+        font-family: "Roboto", sans-serif !important;
+        font-weight: 500 !important;
+    }
+
+    .main-header .main-header-col2 .sider.main.overcenter .sider-inner .open-shop-menu > li.current-menu-item:not(.menu-item-promo) > a {
+        color: #ffffff !important;
+    }
+}
+
+/* Phones: one row, swipe sideways for the rest. */
+@media screen and (max-width: 767px) {
+    .main-header .main-header-bar .main-header-col2 {
+        padding: 0 0 10px;
+    }
+
+    .main-header .main-header-col2 .sider.main.overcenter .sider-inner .open-shop-menu {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        scroll-snap-type: x proximity;
+        scrollbar-width: none;
+        /* Fade the right edge to hint there is more to swipe. */
+        -webkit-mask-image: linear-gradient(to right, #000 88%, transparent);
+        mask-image: linear-gradient(to right, #000 88%, transparent);
+    }
+
+    .main-header .main-header-col2 .sider.main.overcenter .sider-inner .open-shop-menu::-webkit-scrollbar {
+        display: none;
+    }
+
+    .main-header .main-header-col2 .sider.main.overcenter .sider-inner .open-shop-menu > li {
+        scroll-snap-align: start;
+    }
+
+    .main-header .main-header-col2 .sider.main.overcenter .sider-inner .open-shop-menu > li:last-child {
+        margin-right: 28px !important; /* room past the fade */
+    }
+
+    .main-header .main-header-col2 .sider.main.overcenter .sider-inner .open-shop-menu > li > a {
+        padding: 9px 13px !important; /* comfortable tap size */
+    }
+}
+
+/* The Login / Register pill is fixed at the top-right corner. Until the
+   screen is wide enough for the top bar to end before it (~1560px), keep
+   the social icons clear of it. At <=640px the pill moves lower, so no gap. */
+@media screen and (min-width: 641px) and (max-width: 1560px) {
+    .top-header .top-header-col2 {
+        padding-right: 190px;
+    }
+}

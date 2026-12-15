@@ -1,0 +1,88 @@
+.vk{--vk-red:#E1232E;--vk-ink:#0f172a;--vk-mute:#64748b;--vk-line:#e8ebf0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Kantumruy Pro","Noto Sans Khmer",sans-serif;color:var(--vk-ink);margin:8px auto 32px;max-width:420px;padding:0 4px}
+.vk *{box-sizing:border-box}
+.vk-card{background:#fff;border:1px solid var(--vk-line);border-radius:24px;box-shadow:0 18px 50px rgba(15,23,42,.10),0 2px 6px rgba(15,23,42,.05);padding:20px 20px 16px;text-align:center;overflow:hidden}
+.vk-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 2px 12px}
+.vk-logo{height:28px;width:auto;display:block}
+.vk-rule{height:3px;background:var(--vk-red);border-radius:3px;margin:0 -20px 18px}
+.vk-amount{display:flex;flex-direction:column;align-items:center;gap:2px;margin-bottom:14px}
+.vk-label{font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--vk-mute)}
+.vk-total{font-size:34px;line-height:1.15;font-weight:800;letter-spacing:-.02em}
+.vk-order{font-size:13px;color:var(--vk-mute)}
+.vk-qr{position:relative;width:260px;max-width:100%;aspect-ratio:1/1;margin:0 auto 16px;border-radius:18px;padding:8px;background:#fff;border:1px solid var(--vk-line)}
+.vk-qr-img{width:100%;height:100%;display:block;image-rendering:pixelated;transition:filter .3s,opacity .3s}
+.vk-tick{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.88);border-radius:18px;opacity:0;pointer-events:none;transition:opacity .25s}
+.vk-tick svg{width:112px;height:112px;fill:none;stroke:#16a34a;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.vk-tick circle{stroke-dasharray:151;stroke-dashoffset:151;fill:#dcfce7}
+.vk-tick path{stroke-dasharray:40;stroke-dashoffset:40}
+.vk.is-paid .vk-tick{opacity:1}
+.vk.is-paid .vk-tick circle{animation:vk-draw .6s ease-out forwards}
+.vk.is-paid .vk-tick path{animation:vk-draw .4s .45s ease-out forwards}
+@keyframes vk-draw{to{stroke-dashoffset:0}}
+.vk-banks{margin:0 0 14px}
+.vk-banks-title{display:block;font-size:10.5px;font-weight:800;letter-spacing:.13em;color:var(--vk-mute);margin-bottom:8px}
+.vk-bank-row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.vk-bank{font-size:11px;font-weight:800;padding:5px 9px;border-radius:8px;line-height:1;white-space:nowrap}
+.vk-bank-more{background:#f1f5f9;color:var(--vk-mute)}
+.vk-wait{display:flex;align-items:center;justify-content:center;gap:10px;font-size:14px;font-weight:600;padding:12px;background:#f8fafc;border-radius:14px;margin-bottom:12px}
+.vk-spin{width:16px;height:16px;border-radius:50%;border:2.5px solid #cbd5e1;border-top-color:var(--vk-red);animation:vk-spin .8s linear infinite;flex:0 0 auto}
+@keyframes vk-spin{to{transform:rotate(360deg)}}
+.vk-timer{font-variant-numeric:tabular-nums;color:var(--vk-mute);font-weight:700;margin-left:auto}
+.vk.is-paid .vk-spin{border-color:#16a34a;animation:none}
+.vk.is-expired .vk-qr-img{filter:grayscale(1);opacity:.35}
+.vk.is-expired .vk-timer{color:var(--vk-red)}
+.vk-msg{font-size:13.5px;line-height:1.5;margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#f1f5f9}
+.vk-msg.is-ok{background:#f0fdf4;color:#166534}
+.vk-msg.is-err{background:#fef2f2;color:#991b1b}
+.vk-notice{background:#fffbeb;border:1px solid #fcd34d;border-radius:16px;padding:12px 14px 14px;margin:0 0 14px;color:#78350f;font-size:14px;line-height:1.5}
+.vk-notice p{margin:0 0 10px}
+.vk-btn{appearance:none;border:0;border-radius:14px;font:inherit;font-weight:800;font-size:15px;padding:14px 16px;width:100%;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .08s,box-shadow .2s}
+.vk-btn:active{transform:scale(.985)}
+.vk-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vk-btn-share{background:var(--vk-ink);color:#fff;box-shadow:0 6px 16px rgba(15,23,42,.18)}
+.vk-btn-slip{background:#f59e0b;color:#fff;font-size:16px;letter-spacing:.03em;padding:15px}
+.vk-btn-ghost{background:#f1f5f9;color:var(--vk-ink)}
+.vk-btn-danger{background:var(--vk-red);color:#fff}
+.vk-link{appearance:none;background:none;border:0;color:#2563eb;font:inherit;font-size:13.5px;font-weight:600;margin:12px 0 4px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.vk-cancel{appearance:none;background:none;border:0;color:var(--vk-mute);font:inherit;font-size:12px;font-weight:800;letter-spacing:.12em;margin:6px 0 0;padding:8px;cursor:pointer}
+.vk-cancel:hover{color:var(--vk-red)}
+.vk.is-paid .vk-cancel,.vk.is-paid .vk-link,.vk.is-paid .vk-notice{display:none}
+.vk-modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:99999}
+.vk-modal[hidden]{display:none}
+.vk-dialog{background:#fff;border-radius:20px;padding:22px 20px 18px;max-width:360px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.vk-dialog h3{margin:0 0 6px;font-size:18px}
+.vk-dialog p{margin:0 0 16px;color:var(--vk-mute);font-size:14.5px}
+.vk-dialog-actions{display:flex;gap:10px}
+.vk-dialog-big{max-width:440px}
+.vk-dialog-big img{width:100%;height:auto;display:block;margin:0 auto 10px;image-rendering:pixelated}
+@media (max-width:380px){.vk-card{padding:16px 14px 12px;border-radius:20px}.vk-rule{margin:0 -14px 16px}.vk-total{font-size:30px}}
+/* Theme hardening: the shop theme styles every button/strong globally (blue
+   backgrounds, small bold text). Scope our look with higher specificity. */
+#vsc-khqr.vk{margin:8px auto 32px!important;padding:0!important;width:100%!important;max-width:420px!important;float:none!important}
+#vsc-khqr .vk-card{background:#fff!important;color:var(--vk-ink)!important}
+#vsc-khqr .vk-total{font-size:34px!important;font-weight:800!important;color:var(--vk-ink)!important;line-height:1.15!important}
+#vsc-khqr .vk-label,#vsc-khqr .vk-banks-title{color:var(--vk-mute)!important}
+#vsc-khqr .vk-order{color:var(--vk-mute)!important;font-size:13px!important}
+#vsc-khqr .vk-wait{background:#f8fafc!important;color:var(--vk-ink)!important}
+#vsc-khqr .vk-wait-text{white-space:nowrap}
+#vsc-khqr button{text-transform:none;letter-spacing:normal;min-height:0;box-shadow:none;text-shadow:none;line-height:1.2!important;margin:0}
+#vsc-khqr button.vk-btn{border:0!important;border-radius:14px!important;width:100%!important;padding:14px 16px!important;font-size:15px!important;font-weight:800!important;line-height:1.2!important}
+#vsc-khqr button.vk-btn-share{background:var(--vk-ink)!important;color:#fff!important;box-shadow:0 6px 16px rgba(15,23,42,.18)!important}
+#vsc-khqr button.vk-btn-slip{background:#f59e0b!important;color:#fff!important;font-size:16px!important;letter-spacing:.03em!important}
+#vsc-khqr button.vk-btn-ghost{background:#f1f5f9!important;color:var(--vk-ink)!important}
+#vsc-khqr button.vk-btn-danger{background:var(--vk-red)!important;color:#fff!important}
+#vsc-khqr button.vk-link{background:none!important;border:0!important;color:#2563eb!important;padding:4px!important;margin:12px 0 4px!important;font-size:13.5px!important;font-weight:600!important;width:auto!important;box-shadow:none!important}
+#vsc-khqr button.vk-cancel{background:none!important;border:0!important;color:var(--vk-mute)!important;padding:8px!important;margin:4px 0 0!important;font-size:12px!important;font-weight:800!important;letter-spacing:.12em!important;width:auto!important;box-shadow:none!important}
+#vsc-khqr button.vk-cancel:hover{color:var(--vk-red)!important}
+#vsc-khqr .vk-dialog{background:#fff!important;color:var(--vk-ink)!important}
+#vsc-khqr .vk-dialog h3{color:var(--vk-ink)!important}
+#vsc-khqr .vk-dialog-actions .vk-btn{flex:1 1 0}
+#vsc-khqr img{max-width:100%;box-shadow:none!important}
+@media (max-width:380px){#vsc-khqr .vk-total{font-size:30px!important}}
+#vsc-khqr .vk-label{font-size:11px!important}
+#vsc-khqr .vk-banks-title{font-size:10.5px!important}
+#vsc-khqr .vk-bank{font-size:11px!important}
+#vsc-khqr .vk-wait,#vsc-khqr .vk-wait span{font-size:14px!important}
+#vsc-khqr .vk-msg,#vsc-khqr .vk-notice,#vsc-khqr .vk-notice p{font-size:14px!important}
+#vsc-khqr .vk-dialog h3{font-size:18px!important}
+#vsc-khqr .vk-dialog p{font-size:14.5px!important}
+#vsc-khqr p{line-height:1.5!important;word-spacing:normal!important;letter-spacing:normal!important;text-align:center!important}

@@ -1,0 +1,793 @@
+/* =============================================================
+   Home promotion banner (.spb) + highlighted Promotion menu item
+   Colours come from Dashboard → Promotion as CSS variables on .spb:
+   --pb-bg, --pb-a1, --pb-a2, --pb-btn, --pb-glow (r,g,b), --pb-text
+   ============================================================= */
+
+.spb {
+    --pb-hot1: #ff3d2e;
+    --pb-hot2: #ff8a00;
+    --pb-muted: rgba(255, 255, 255, .72);
+    --pb-line: rgba(255, 255, 255, .16);
+    --pb-chip: rgba(255, 255, 255, .08);
+    padding: 0;
+    margin: 0 0 1rem;
+    font-family: 'Play', 'Battambang', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Additional CSS gives every <section> margin:-10px 0, which slid the banner
+   over the trust bar below it. */
+.openshop-site section.spb,
+section.spb {
+    margin: 0 !important;
+}
+
+.spb--light {
+    --pb-muted: rgba(11, 31, 18, .7);
+    --pb-line: rgba(11, 31, 18, .16);
+    --pb-chip: rgba(11, 31, 18, .06);
+}
+
+.spb *,
+.spb *::before,
+.spb *::after {
+    box-sizing: border-box;
+}
+
+.spb-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    width: 100%;
+    margin: 0;
+    display: grid;
+    grid-template-columns: minmax(320px, 34%) minmax(0, 1fr);
+    align-items: center;
+    gap: 28px;
+    padding: 34px max(24px, 3.5vw);
+    border-radius: 0;
+    background: var(--pb-bg);
+    color: var(--pb-text);
+    border-top: 1px solid rgba(var(--pb-glow), .35);
+    border-bottom: 1px solid rgba(var(--pb-glow), .35);
+    box-shadow: none;
+}
+
+.spb--noprod .spb-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/* ── Decoration ── */
+.spb-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.spb-main,
+.spb-side {
+    position: relative;
+    z-index: 1;
+}
+
+.spb-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(2px);
+}
+
+.spb-orb-1 {
+    width: 420px;
+    height: 420px;
+    right: -120px;
+    top: -200px;
+    background: radial-gradient(circle, rgba(var(--pb-glow), .35), transparent 65%);
+    animation: spbFloat 9s ease-in-out infinite;
+}
+
+.spb-orb-2 {
+    width: 320px;
+    height: 320px;
+    left: 30%;
+    bottom: -220px;
+    background: radial-gradient(circle, rgba(255, 90, 40, .22), transparent 65%);
+    animation: spbFloat 11s ease-in-out infinite reverse;
+}
+
+.spb-stripes {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(115deg, rgba(255, 255, 255, .045) 0 2px, transparent 2px 22px);
+    -webkit-mask-image: linear-gradient(90deg, transparent 35%, #000 100%);
+    mask-image: linear-gradient(90deg, transparent 35%, #000 100%);
+}
+
+.spb--light .spb-stripes {
+    background: repeating-linear-gradient(115deg, rgba(11, 31, 18, .05) 0 2px, transparent 2px 22px);
+}
+
+.spb-shine {
+    position: absolute;
+    top: -30%;
+    bottom: -30%;
+    width: 140px;
+    left: -20%;
+    background: linear-gradient(105deg, transparent, rgba(255, 255, 255, .12), transparent);
+    animation: spbShine 6s ease-in-out infinite;
+}
+
+@keyframes spbShine {
+    0% { left: -20%; }
+    55%, 100% { left: 120%; }
+}
+
+@keyframes spbFloat {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(-18px, 14px); }
+}
+
+/* ── Copy ── */
+.spb-main {
+    min-width: 0;
+}
+
+.spb-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.spb-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    line-height: 1;
+    color: var(--pb-text);
+    background: var(--pb-chip);
+    border: 1px solid var(--pb-line);
+}
+
+.spb-tag--hot {
+    color: #fff;
+    border: 0;
+    background: linear-gradient(135deg, var(--pb-hot1), var(--pb-hot2));
+    box-shadow: 0 6px 18px rgba(255, 61, 46, .4);
+}
+
+.spb-pulse {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, .8);
+    animation: spbPulse 1.6s ease-out infinite;
+}
+
+@keyframes spbPulse {
+    0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, .75); }
+    100% { box-shadow: 0 0 0 9px rgba(255, 255, 255, 0); }
+}
+
+.spb .spb-title {
+    margin: 0 0 8px;
+    padding: 0;
+    font-family: inherit;
+    font-size: clamp(22px, 2.5vw, 34px);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -.01em;
+    color: var(--pb-text);
+    text-shadow: 0 2px 14px rgba(0, 0, 0, .25);
+}
+
+.spb--light .spb-title {
+    text-shadow: none;
+}
+
+.spb .spb-sub {
+    margin: 0 0 18px;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--pb-muted);
+}
+
+/* ── Countdown ── */
+.spb-count {
+    display: flex;
+    gap: 8px;
+    margin: 0 0 20px;
+}
+
+.spb-count > span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 58px;
+    padding: 8px 6px 7px;
+    border-radius: 12px;
+    background: var(--pb-chip);
+    border: 1px solid var(--pb-line);
+}
+
+.spb-count b {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--pb-text);
+}
+
+.spb-count small {
+    margin-top: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--pb-muted);
+}
+
+/* ── Buttons ── */
+.spb-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.spb .spb-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 24px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: .02em;
+    line-height: 1;
+    text-decoration: none !important;
+    transition: transform .15s ease, box-shadow .2s ease, background .2s ease;
+}
+
+.spb .spb-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform .2s ease;
+}
+
+.spb .spb-btn--main {
+    color: var(--pb-btn) !important;
+    background: linear-gradient(135deg, var(--pb-a1), var(--pb-a2));
+    box-shadow: 0 10px 26px rgba(var(--pb-glow), .42), inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+
+.spb .spb-btn--main:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 32px rgba(var(--pb-glow), .55), inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+
+.spb .spb-btn--main:hover svg {
+    transform: translateX(3px);
+}
+
+.spb .spb-btn--ghost {
+    color: var(--pb-text) !important;
+    background: transparent;
+    border: 1.5px solid var(--pb-line);
+}
+
+.spb .spb-btn--ghost:hover {
+    background: var(--pb-chip);
+    transform: translateY(-2px);
+}
+
+/* ── Right side: badge + products ── */
+.spb-side {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 22px;
+    min-width: 0;
+}
+
+/* Deal row: scrolls sideways; arrows + fade appear when there is more. */
+.spb-rail {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.spb .spb-nav {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    width: 40px;
+    height: 40px;
+    margin-top: -20px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #111827;
+    background: #fff;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, .28);
+    transition: transform .15s ease;
+}
+
+.spb .spb-nav[hidden] {
+    display: none;
+}
+
+.spb .spb-nav:hover {
+    transform: scale(1.08);
+}
+
+.spb .spb-nav svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.spb-nav--prev {
+    left: -8px;
+}
+
+.spb-nav--next {
+    right: -8px;
+}
+
+.spb-badge {
+    position: relative;
+    flex: 0 0 auto;
+    width: 128px;
+    height: 128px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    text-align: center;
+    background: radial-gradient(circle at 30% 25%, #ff9a3c, var(--pb-hot1) 55%, #c4140c);
+    box-shadow: 0 14px 34px rgba(255, 61, 46, .45), inset 0 2px 0 rgba(255, 255, 255, .35);
+    transform: rotate(-10deg);
+    animation: spbBob 3.2s ease-in-out infinite;
+}
+
+.spb-badge::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+    border: 2px dashed rgba(255, 138, 0, .7);
+    animation: spbSpin 14s linear infinite;
+}
+
+@keyframes spbSpin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes spbBob {
+    0%, 100% { transform: rotate(-10deg) translateY(0); }
+    50% { transform: rotate(-6deg) translateY(-6px); }
+}
+
+.spb-badge-up,
+.spb-badge-off {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    line-height: 1;
+}
+
+.spb-badge-num {
+    font-size: 46px;
+    font-weight: 900;
+    line-height: .95;
+    letter-spacing: -.03em;
+    text-shadow: 0 3px 10px rgba(0, 0, 0, .25);
+}
+
+.spb-badge-num sup {
+    font-size: 22px;
+    top: -.75em;
+    margin-left: 1px;
+}
+
+.spb-badge-off {
+    font-size: 14px;
+    letter-spacing: .2em;
+}
+
+.spb-prods {
+    display: flex;
+    gap: 12px;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    /* Room for card shadows to fade out before the scroll edge clips them. */
+    padding: 22px 22px 28px;
+    margin: -22px -22px -28px;
+    scroll-snap-type: x proximity;
+    scroll-padding-left: 22px;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+.spb-prods::-webkit-scrollbar {
+    display: none;
+}
+
+.spb .spb-prod {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: clamp(150px, 11vw, 178px);
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+    padding: 10px 10px 11px;
+    border-radius: 16px;
+    background: #fff;
+    color: #111827 !important;
+    text-decoration: none !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .16);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.spb .spb-prod:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 22px rgba(0, 0, 0, .22);
+}
+
+.spb-prod-off {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 1;
+    padding: 4px 7px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+    color: #fff;
+    background: linear-gradient(135deg, var(--pb-hot1), var(--pb-hot2));
+}
+
+.spb-prod-img {
+    display: block;
+    aspect-ratio: 1 / 1;
+    margin-bottom: 8px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #f5f6f8;
+}
+
+.spb-prod-img img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain;
+    display: block;
+}
+
+.spb-prod-name {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 2.6em;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #111827;
+}
+
+.spb-prod-price {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 2px 6px;
+    margin-top: 6px;
+}
+
+.spb-prod-price del {
+    font-size: 11px;
+    color: #9ca3af;
+}
+
+.spb-prod-price ins {
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 900;
+    color: #e11d2e;
+}
+
+.spb-prod-price .woocommerce-Price-amount {
+    color: inherit;
+}
+
+/* ── Tablet ── */
+@media (max-width: 1024px) {
+    .spb-card {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 22px;
+        padding: 26px 26px 24px;
+    }
+
+    .spb-side {
+        justify-content: flex-start;
+    }
+
+    .spb-badge {
+        position: absolute;
+        top: -2px;
+        right: 0;
+        width: 104px;
+        height: 104px;
+    }
+
+    .spb-card > .spb-side .spb-badge {
+        position: absolute;
+    }
+
+    .spb-main {
+        padding-right: 120px;
+    }
+
+    .spb--noprod .spb-card {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .spb-badge-num {
+        font-size: 38px;
+    }
+
+    .spb-badge-num sup {
+        font-size: 18px;
+    }
+
+    /* Badge lives top-right of the card, not beside the products. */
+    .spb-card {
+        position: relative;
+    }
+
+    .spb-side {
+        position: static;
+    }
+
+    .spb-side .spb-badge {
+        top: 22px;
+        right: 22px;
+    }
+
+    .spb-rail {
+        width: 100%;
+    }
+
+    .spb .spb-prod {
+        width: 156px;
+    }
+}
+
+/* ── Phone ── */
+@media (max-width: 600px) {
+    .spb-card {
+        padding: 22px 16px 18px;
+        gap: 16px;
+    }
+
+    /* Touch: swipe instead of arrows. */
+    .spb .spb-nav {
+        display: none;
+    }
+
+    .spb-main {
+        padding-right: 86px;
+    }
+
+    .spb-side .spb-badge {
+        top: 16px;
+        right: 14px;
+        width: 80px;
+        height: 80px;
+    }
+
+    .spb-badge::before {
+        inset: -5px;
+    }
+
+    .spb-badge-up,
+    .spb-badge-off {
+        font-size: 9px;
+    }
+
+    .spb-badge-num {
+        font-size: 28px;
+    }
+
+    .spb-badge-num sup {
+        font-size: 13px;
+    }
+
+    .spb-tags {
+        margin-bottom: 12px;
+    }
+
+    .spb-tag {
+        font-size: 10px;
+        padding: 5px 10px;
+    }
+
+    .spb .spb-sub {
+        font-size: 13.5px;
+        margin-bottom: 14px;
+    }
+
+    .spb-count > span {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .spb-count b {
+        font-size: 19px;
+    }
+
+    /* Buttons span the card width; copy no longer needs to dodge the badge. */
+    .spb-actions {
+        margin-right: -86px;
+    }
+
+    .spb-count {
+        margin-right: -86px;
+    }
+
+    .spb .spb-btn {
+        flex: 1 1 0;
+        padding: 13px 14px;
+    }
+
+    .spb .spb-prod {
+        width: 138px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spb *,
+    .spb *::before {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* =============================================================
+   Promotion menu item: red-orange pill, flame, "HOT" tag
+   ============================================================= */
+.open-shop-menu > li.menu-item-promo {
+    position: relative;
+    background: linear-gradient(135deg, #ff3d2e, #ff8a00) !important;
+    border-radius: 9px !important;
+    box-shadow: 0 4px 14px rgba(255, 61, 46, .35), inset 0 1px 0 rgba(255, 255, 255, .3);
+    transition: transform .15s ease, box-shadow .2s ease, filter .2s ease;
+}
+
+.open-shop-menu > li.menu-item-promo:hover,
+.open-shop-menu > li.menu-item-promo.current-menu-item {
+    background: linear-gradient(135deg, #ff3d2e, #ff8a00) !important;
+    filter: brightness(1.07);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(255, 61, 46, .5), inset 0 1px 0 rgba(255, 255, 255, .3);
+}
+
+.open-shop-menu > li.menu-item-promo > a,
+.open-shop-menu > li.menu-item-promo > a:hover,
+.open-shop-menu > li.menu-item-promo > a * {
+    color: #fff !important;
+}
+
+.open-shop-menu > li.menu-item-promo > a {
+    font-weight: 700 !important;
+    text-shadow: 0 1px 2px rgba(120, 20, 0, .35);
+}
+
+.mp-flame {
+    display: inline-flex;
+    width: 14px;
+    height: 14px;
+    margin-right: 5px;
+    vertical-align: -2px;
+    transform-origin: 50% 90%;
+    animation: mpFlicker 1.4s ease-in-out infinite;
+}
+
+.mp-flame svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+@keyframes mpFlicker {
+    0%, 100% { transform: scale(1) rotate(-3deg); }
+    50% { transform: scale(1.12) rotate(3deg); }
+}
+
+/* Corner badge: takes no width in the row. */
+.open-shop-menu > li.menu-item-promo > a .mp-hot {
+    position: absolute;
+    top: -8px;
+    right: -6px;
+    padding: 3px 5px 2px;
+    border-radius: 6px;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: .08em;
+    line-height: 1;
+    color: #e11d2e !important;
+    background: #fff;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, .25);
+    animation: mpHot 1.8s ease-in-out infinite;
+    pointer-events: none;
+}
+
+@keyframes mpHot {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.12); }
+}
+
+/* Room for the flame: the header container is ~1180px at every desktop width. */
+@media screen and (min-width: 1025px) {
+    .main-header .main-header-col2 .open-shop-menu > li > a {
+        padding: 7px 9px;
+    }
+}
+
+/* Phone swipe row clips overflow, so the tag sits inline there. */
+@media screen and (max-width: 767px) {
+    .main-header .open-shop-menu > li.menu-item-promo .mp-hot {
+        position: static;
+        display: inline-block;
+        margin-left: 6px;
+        vertical-align: 1px;
+        box-shadow: none;
+    }
+}
+
+/* Off-canvas drawer (sticky header): full-width row, tag inline. */
+.mobile-menu-active .sider.overcenter .open-shop-menu > li.menu-item-promo .mp-hot,
+.sticky-mobile-menu-active .sider.overcenter .open-shop-menu > li.menu-item-promo .mp-hot,
+.mobile-bottom-menu-active .sider.overcenter .open-shop-menu > li.menu-item-promo .mp-hot {
+    position: static;
+    display: inline-block;
+    margin-left: 8px;
+    vertical-align: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mp-flame,
+    .mp-hot,
+    .open-shop-menu > li.menu-item-promo {
+        animation: none !important;
+        transition: none !important;
+    }
+}
