@@ -7,8 +7,9 @@
  * bgc, acc). On top of that it shows, automatically:
  *  - a discount badge ("20%" read from the text, else the best active promo),
  *  - a countdown when an active promotion has an end date,
- *  - up to SHOPYS_PB_MAX products from the active promotions' categories/products
- *    (none when no promotion is active).
+ *  - up to SHOPYS_PB_MAX products from the categories ticked under "Products to
+ *    show" in the banner settings; if none are ticked, from the active
+ *    promotions' categories/products (none when no promotion is active).
  *
  * Styles: css/promo.css. Both the banner and the menu pill opt out of the
  * WP Dark Mode plugin, which would otherwise recolour them.
@@ -131,7 +132,9 @@ function shopys_promo_banner_percent( $text ) {
 /** Up to SHOPYS_PB_MAX product ids to feature. Cached for an hour. */
 function shopys_promo_banner_product_ids() {
     $active = shopys_promos_active();
-    $key    = 'shopys_pb_promo_ids_' . SHOPYS_PB_MAX . '_' . md5( wp_json_encode( wp_list_pluck( $active, 'id' ) ) . gmdate( 'Ymd' ) );
+    $banner = get_option( 'shopys_discount_banner' );
+    $chosen = array_filter( array_map( 'intval', (array) ( is_array( $banner ) ? ( $banner['cats'] ?? array() ) : array() ) ) );
+    $key    = 'shopys_pb_promo_ids_' . SHOPYS_PB_MAX . '_' . md5( wp_json_encode( array( wp_list_pluck( $active, 'id' ), $chosen ) ) . gmdate( 'Ymd' ) );
     $ids    = get_transient( $key );
     if ( is_array( $ids ) ) {
         return $ids;
@@ -142,12 +145,15 @@ function shopys_promo_banner_product_ids() {
         return $p && 'publish' === $p->get_status() && $p->is_in_stock() && $p->get_image_id() && '' !== (string) $p->get_price();
     };
 
-    // Only products in an active Dashboard promotion (its categories or picked products), best sellers first.
+    // Categories ticked in Dashboard → Home Discount Banner win. Otherwise the
+    // active promotions' categories / picked products. Best sellers first.
     $pids = array();
-    $cats = array();
-    foreach ( $active as $p ) {
-        $pids = array_merge( $pids, array_map( 'intval', (array) ( $p['products'] ?? array() ) ) );
-        $cats = array_merge( $cats, array_map( 'intval', (array) ( $p['cats'] ?? array() ) ) );
+    $cats = $chosen;
+    if ( ! $cats ) {
+        foreach ( $active as $p ) {
+            $pids = array_merge( $pids, array_map( 'intval', (array) ( $p['products'] ?? array() ) ) );
+            $cats = array_merge( $cats, array_map( 'intval', (array) ( $p['cats'] ?? array() ) ) );
+        }
     }
     if ( $cats ) {
         $slugs = array();

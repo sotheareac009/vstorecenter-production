@@ -260,6 +260,11 @@ if (
         'color'   => $db_color,
         'bgc'     => sanitize_hex_color( wp_unslash( $_POST['db_bgc'] ?? '' ) ) ?: '#0b0f14',
         'acc'     => sanitize_hex_color( wp_unslash( $_POST['db_acc'] ?? '' ) ) ?: '#13e800',
+        // Categories whose products the banner shows (empty = active promotions' categories).
+        'cats'    => array_values( array_intersect(
+            array_map( 'intval', (array) ( $_POST['db_cats'] ?? [] ) ),
+            array_map( 'intval', (array) get_terms( [ 'taxonomy' => 'product_cat', 'hide_empty' => false, 'fields' => 'ids' ] ) )
+        ) ),
     ], false );
     do_action( 'litespeed_purge_all' );
     wp_safe_redirect( add_query_arg( [ 'tab' => 'promotion', 'banner_saved' => 1 ], home_url( '/dashboard/' ) ) );
@@ -4282,6 +4287,34 @@ body {
                 (function(){
                     var sel = document.getElementById('db-color-sel'), cust = document.getElementById('db-custom-colors');
                     if(sel && cust) sel.addEventListener('change', function(){ cust.style.display = sel.value === 'custom' ? 'flex' : 'none'; });
+                })();
+                </script>
+                <?php $db_cats = array_map( 'intval', (array) ( $db['cats'] ?? [] ) ); ?>
+                <div style="flex-basis:100%;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+                        <div style="font-size:12px;font-weight:700;color:var(--muted);">Products to show
+                            <span style="font-weight:400;">— tick categories. None ticked = products of the active promotion.</span>
+                            <span id="db-cats-count" style="margin-left:6px;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700;color:#047857;background:rgba(16,185,129,.14);"><?php echo count( $db_cats ); ?> selected</span>
+                        </div>
+                        <input type="search" id="db-cats-filter" placeholder="Filter categories…" style="<?php echo $cp_in_css; ?>width:220px;">
+                    </div>
+                    <div id="db-cats-box" style="max-height:190px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 14px;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;">
+                        <?php
+                        $db_terms = get_terms( [ 'taxonomy' => 'product_cat', 'hide_empty' => false, 'orderby' => 'name' ] );
+                        foreach ( ( is_wp_error( $db_terms ) ? [] : $db_terms ) as $t ) : ?>
+                        <label data-name="<?php echo esc_attr( strtolower( $t->name ) ); ?>" style="display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer;padding:3px 0;">
+                            <input type="checkbox" name="db_cats[]" value="<?php echo esc_attr( $t->term_id ); ?>" <?php checked( in_array( (int) $t->term_id, $db_cats, true ) ); ?> style="width:15px;height:15px;accent-color:#00c44f;cursor:pointer;">
+                            <span><?php echo esc_html( $t->name ); ?> <span style="color:var(--muted);font-size:11px;">(<?php echo (int) $t->count; ?>)</span></span>
+                        </label>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+                <script>
+                (function(){
+                    var box=document.getElementById('db-cats-box'), f=document.getElementById('db-cats-filter'), c=document.getElementById('db-cats-count');
+                    if(!box) return;
+                    if(f) f.addEventListener('input', function(){ var q=f.value.trim().toLowerCase(); box.querySelectorAll('label').forEach(function(l){ l.style.display = !q || l.getAttribute('data-name').indexOf(q) > -1 ? '' : 'none'; }); });
+                    box.addEventListener('change', function(){ c.textContent = box.querySelectorAll('input:checked').length + ' selected'; });
                 })();
                 </script>
                 <button type="submit" class="ds-store-btn" style="border:0;cursor:pointer;padding:10px 20px;">Save Banner</button>
